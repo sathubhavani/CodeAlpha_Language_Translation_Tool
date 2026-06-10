@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Translation Tool</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#667eea,#764ba2);
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:900px;
+background:#fff;
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+color:#333;
+}
+
+.row{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:15px;
+}
+
+select{
+flex:1;
+padding:12px;
+border:2px solid #ddd;
+border-radius:10px;
+font-size:16px;
+}
+
+textarea{
+width:100%;
+height:170px;
+padding:15px;
+border:2px solid #ddd;
+border-radius:10px;
+resize:none;
+font-size:16px;
+margin-bottom:15px;
+}
+
+.buttons{
+display:flex;
+justify-content:center;
+gap:10px;
+flex-wrap:wrap;
+}
+
+button{
+padding:12px 18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+color:#fff;
+font-size:15px;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+.translate{background:#28a745;}
+.copy{background:#007bff;}
+.speak{background:#ff9800;}
+.swap{background:#6c757d;}
+
+#status{
+text-align:center;
+margin-top:15px;
+font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🌍 Language Translation Tool</h1>
+
+<div class="row">
+
+<select id="sourceLang">
+<option value="auto">Detect Language</option>
+<option value="en">English</option>
+<option value="hi">Hindi</option>
+<option value="te">Telugu</option>
+<option value="ta">Tamil</option>
+<option value="kn">Kannada</option>
+<option value="ml">Malayalam</option>
+<option value="mr">Marathi</option>
+<option value="gu">Gujarati</option>
+<option value="bn">Bengali</option>
+<option value="pa">Punjabi</option>
+<option value="ur">Urdu</option>
+<option value="ar">Arabic</option>
+<option value="zh-CN">Chinese</option>
+<option value="ja">Japanese</option>
+<option value="ko">Korean</option>
+<option value="fr">French</option>
+<option value="de">German</option>
+<option value="es">Spanish</option>
+<option value="ru">Russian</option>
+<option value="pt">Portuguese</option>
+<option value="it">Italian</option>
+<option value="nl">Dutch</option>
+<option value="tr">Turkish</option>
+<option value="vi">Vietnamese</option>
+</select>
+
+<select id="targetLang">
+<option value="hi">Hindi</option>
+<option value="en">English</option>
+<option value="te">Telugu</option>
+<option value="ta">Tamil</option>
+<option value="kn">Kannada</option>
+<option value="ml">Malayalam</option>
+<option value="mr">Marathi</option>
+<option value="gu">Gujarati</option>
+<option value="bn">Bengali</option>
+<option value="pa">Punjabi</option>
+<option value="ur">Urdu</option>
+<option value="ar">Arabic</option>
+<option value="zh-CN">Chinese</option>
+<option value="ja">Japanese</option>
+<option value="ko">Korean</option>
+<option value="fr">French</option>
+<option value="de">German</option>
+<option value="es">Spanish</option>
+<option value="ru">Russian</option>
+<option value="pt">Portuguese</option>
+<option value="it">Italian</option>
+<option value="nl">Dutch</option>
+<option value="tr">Turkish</option>
+<option value="vi">Vietnamese</option>
+</select>
+
+</div>
+
+<textarea id="inputText" placeholder="Enter text here..."></textarea>
+
+<div class="buttons">
+<button class="swap" onclick="swapLanguages()">🔄 Swap</button>
+<button class="translate" onclick="translateText()">Translate</button>
+</div>
+
+<br>
+
+<textarea id="outputText" placeholder="Translated text..." readonly></textarea>
+
+<div class="buttons">
+<button class="copy" onclick="copyText()">📋 Copy</button>
+<button class="speak" onclick="speakText()">🔊 Speak</button>
+</div>
+
+<div id="status"></div>
+
+</div>
+
+<script>
+
+let voices=[];
+
+function loadVoices(){
+voices=speechSynthesis.getVoices();
+}
+
+speechSynthesis.onvoiceschanged=loadVoices;
+loadVoices();
+
+async function translateText(){
+
+const text=document.getElementById("inputText").value.trim();
+
+if(!text){
+alert("Please enter text");
+return;
+}
+
+const source=document.getElementById("sourceLang").value;
+const target=document.getElementById("targetLang").value;
+
+document.getElementById("status").innerHTML="⏳ Translating...";
+
+try{
+
+const url=
+`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${source}|${target}`;
+
+const response=await fetch(url);
+const data=await response.json();
+
+document.getElementById("outputText").value=
+data.responseData.translatedText;
+
+document.getElementById("status").innerHTML=
+"✅ Translation Completed";
+
+}catch(error){
+
+console.error(error);
+
+document.getElementById("status").innerHTML=
+"❌ Translation Failed";
+
+}
+}
+
+function copyText(){
+
+const text=document.getElementById("outputText").value;
+
+if(!text){
+alert("Nothing to copy");
+return;
+}
+
+navigator.clipboard.writeText(text);
+
+alert("Copied Successfully");
+}
+
+function speakText(){
+
+const text=document.getElementById("outputText").value;
+
+if(!text){
+alert("Nothing to speak");
+return;
+}
+
+speechSynthesis.cancel();
+
+const utterance=
+new SpeechSynthesisUtterance(text);
+
+const target=
+document.getElementById("targetLang").value;
+
+const langMap={
+en:"en-US",
+hi:"hi-IN",
+te:"te-IN",
+ta:"ta-IN",
+kn:"kn-IN",
+ml:"ml-IN",
+mr:"mr-IN",
+gu:"gu-IN",
+bn:"bn-IN",
+pa:"pa-IN",
+ur:"ur-PK",
+ar:"ar-SA",
+fr:"fr-FR",
+de:"de-DE",
+es:"es-ES",
+ru:"ru-RU",
+pt:"pt-PT",
+it:"it-IT",
+ja:"ja-JP",
+ko:"ko-KR",
+"zh-CN":"zh-CN",
+tr:"tr-TR",
+vi:"vi-VN"
+};
+
+utterance.lang=
+langMap[target] || "en-US";
+
+if(voices.length>0){
+
+let voice=voices.find(v =>
+v.lang.toLowerCase().startsWith(
+utterance.lang.substring(0,2).toLowerCase()
+));
+
+if(voice){
+utterance.voice=voice;
+}
+}
+
+utterance.rate=1;
+utterance.pitch=1;
+utterance.volume=1;
+
+speechSynthesis.speak(utterance);
+}
+
+function swapLanguages(){
+
+const source=
+document.getElementById("sourceLang");
+
+const target=
+document.getElementById("targetLang");
+
+let temp=source.value;
+source.value=target.value;
+target.value=temp;
+}
+
+</script>
+
+</body>
+</html>
